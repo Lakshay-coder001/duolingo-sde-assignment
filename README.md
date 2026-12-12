@@ -3,7 +3,7 @@
 This repository is a full-stack Duolingo-inspired language-learning app. A learner moves through a Spanish skill path, completes five exercise types, earns XP, keeps a UTC daily streak, loses and regenerates hearts, and sees persisted progress after refresh.
 
 - **GitHub:** [https://github.com/Lakshay-coder001/duolingo-sde-assignment](https://github.com/Lakshay-coder001/duolingo-sde-assignment)
-- **Live demo:** `[Live Demo URL]`
+- **Live demo:** [https://duolingo-sde-assignment.vercel.app](https://duolingo-sde-assignment.vercel.app)
 
 The demo is a single default learner (`demo_learner` / Demo Learner). The backend is authoritative for XP, hearts, streak, unlocks, and lesson correctness.
 
@@ -86,6 +86,7 @@ Request flow:
 ```text
 duolingo-sde-assignment/
 ├── README.md
+├── requirements.txt          # Backend runtime dependencies (mirrors backend/pyproject.toml)
 ├── docs/
 │   └── screenshots/          # Light and Dark Mode README screenshots
 ├── frontend/
@@ -112,9 +113,16 @@ duolingo-sde-assignment/
 
 Use Python 3.13 for the backend. Node 20+ is enough for the frontend; this repo was verified with Node 24.
 
+Clone the repository and move into the project root:
+
+```bash
+git clone https://github.com/Lakshay-coder001/duolingo-sde-assignment.git
+cd duolingo-sde-assignment
+```
+
 ### Windows PowerShell
 
-Backend:
+Backend (or run `pip install -r ..\requirements.txt` inside `backend` for runtime-only dependencies without `pytest`/`ruff`):
 
 ```powershell
 cd backend
@@ -560,4 +568,4 @@ Copy `/tmp/duolingo-backup.sqlite` off the container, and also take a Railway vo
 ## Links
 
 - GitHub repository: [https://github.com/Lakshay-coder001/duolingo-sde-assignment](https://github.com/Lakshay-coder001/duolingo-sde-assignment)
-- Live demo: `[Live Demo URL]`
+- Live demo: [https://duolingo-sde-assignment.vercel.app](https://duolingo-sde-assignment.vercel.app)
