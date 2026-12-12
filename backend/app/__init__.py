@@ -1,0 +1,1 @@
+"""MTSDuolingo FastAPI application package."""

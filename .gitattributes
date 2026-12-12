@@ -1,0 +1,2 @@
+# Keep the Railway entrypoint on LF so Linux containers can execute it.
+backend/start.sh text eol=lf

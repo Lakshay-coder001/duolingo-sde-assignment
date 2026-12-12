@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Tailwind CSS v4 design tokens live in CSS `@theme`. Light mode is the default.
+  `.dark` applies the authorized Duolingo dark palette without changing first load.
+*/
+:root {
+  --duo-green: #58cc02;
+  --duo-green-shadow: #58a700;
+  --duo-blue: #1cb0f6;
+  --duo-blue-shadow: #1899d6;
+  --duo-red: #ff4b4b;
+  --duo-red-shadow: #ea2b2b;
+  --duo-gold: #ffc800;
+  --duo-gold-shadow: #e5b400;
+  --duo-orange: #ff9600;
+  --duo-page: #ffffff;
+  --duo-surface: #ffffff;
+  --duo-elevated: #ffffff;
+  --duo-hover: #f7f7f7;
+  --duo-input: #f7f7f7;
+  --duo-hero: #ddf4ff;
+  --duo-current-row: #f2f4f7;
+  --duo-border: #e5e5e5;
+  --duo-text: #3c3c3c;
+  --duo-muted: #afafaf;
+  --duo-locked: #e5e5e5;
+  --duo-locked-shadow: #cfcfcf;
+  --duo-nav-active: #ddf4ff;
+  --duo-nav-active-border: #84d8ff;
+  --duo-nav-active-fg: #1cb0f6;
+  --duo-nav-inactive: #777777;
+  --duo-correct-bg: #d7ffb8;
+  --duo-incorrect-bg: #ffdfe0;
+  --background: var(--duo-page);
+  --foreground: var(--duo-text);
+}
+
+.dark {
+  --duo-page: #131f24;
+  --duo-surface: #131f24;
+  --duo-elevated: #202f36;
+  --duo-hover: #2b3c44;
+  --duo-input: #202f36;
+  --duo-hero: #1b3a48;
+  --duo-current-row: #2b3c44;
+  --duo-border: #37464f;
+  --duo-text: #ffffff;
+  --duo-muted: #afafaf;
+  --duo-locked: #37464f;
+  --duo-locked-shadow: #2b3c44;
+  --duo-nav-active: #202f36;
+  --duo-nav-active-border: #49c0f8;
+  --duo-nav-active-fg: #49c0f8;
+  --duo-nav-inactive: #f1f7fb;
+  --duo-correct-bg: #1d3b1a;
+  --duo-incorrect-bg: #3b1d1d;
+  --background: var(--duo-page);
+  --foreground: var(--duo-text);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-duo-green: var(--duo-green);
+  --color-duo-green-shadow: var(--duo-green-shadow);
+  --color-duo-blue: var(--duo-blue);
+  --color-duo-blue-shadow: var(--duo-blue-shadow);
+  --color-duo-red: var(--duo-red);
+  --color-duo-red-shadow: var(--duo-red-shadow);
+  --color-duo-gold: var(--duo-gold);
+  --color-duo-gold-shadow: var(--duo-gold-shadow);
+  --color-duo-orange: var(--duo-orange);
+  --color-duo-page: var(--duo-page);
+  --color-duo-surface: var(--duo-surface);
+  --color-duo-elevated: var(--duo-elevated);
+  --color-duo-hover: var(--duo-hover);
+  --color-duo-input: var(--duo-input);
+  --color-duo-hero: var(--duo-hero);
+  --color-duo-current-row: var(--duo-current-row);
+  --color-duo-border: var(--duo-border);
+  --color-duo-text: var(--duo-text);
+  --color-duo-muted: var(--duo-muted);
+  --color-duo-locked: var(--duo-locked);
+  --color-duo-locked-shadow: var(--duo-locked-shadow);
+  --color-duo-nav-active: var(--duo-nav-active);
+  --color-duo-nav-active-border: var(--duo-nav-active-border);
+  --color-duo-nav-active-fg: var(--duo-nav-active-fg);
+  --color-duo-nav-inactive: var(--duo-nav-inactive);
+  --color-duo-correct-bg: var(--duo-correct-bg);
+  --color-duo-incorrect-bg: var(--duo-incorrect-bg);
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-nunito);
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-nunito), "Nunito", "Segoe UI", sans-serif;
+}
+
+.dark .bg-\[\#F2F4F7\],
+.dark .hover\:bg-\[\#F2F4F7\]:hover {
+  background-color: var(--duo-current-row);
+}
+
+.dark .bg-\[\#f7f7f7\] {
+  background-color: var(--duo-input);
+}
+
+.dark .hover\:bg-\[\#f7f7f7\]:hover {
+  background-color: var(--duo-hover);
+}
+
+.dark .bg-\[\#DDF4FF\] {
+  background-color: var(--duo-hero);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

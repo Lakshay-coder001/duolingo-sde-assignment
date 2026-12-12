@@ -1,0 +1,42 @@
+# Root ignore rules for MTSDuolingo (`mts_duo_prj`).
+
+# Local environment files (commit only `.env.example`)
+.env
+.env.*
+!.env.example
+backend/.env*
+!backend/.env.example
+frontend/.env*
+!frontend/.env.example
+
+# Python
+backend/.venv/
+backend/**/__pycache__/
+backend/**/*.py[cod]
+backend/.pytest_cache/
+backend/.ruff_cache/
+backend/data/*.db
+backend/data/*.db-*
+backend/test-results/
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.next-e2e/
+frontend/out/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/.env
+frontend/.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+
+.cursor/
+AGENTS.md
+IMPLEMENTATION_PLAN.md
+IMPLEMENTATION_PROGRESS.md

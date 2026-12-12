@@ -1,0 +1,20 @@
+# Railway service config for the FastAPI backend.
+# Set the Railway root directory to `backend/` so this file and the Dockerfile
+# are the build context.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/health"
+numReplicas = 1
+restartPolicyType = "ON_FAILURE"
+
+# Single-replica safety:
+# SQLite on a Railway persistent volume cannot be shared by overlapping
+# containers. Keep `numReplicas = 1`, run Uvicorn with `--workers 1`, attach
+# the volume at `/data`, and disable zero-downtime / overlapping deploys so
+# two instances never mount `/data/duolingo.db` at the same time.
+# `start.sh` creates `/data` if needed, then runs `alembic upgrade head` and
+# the idempotent seed after the volume is mounted.
