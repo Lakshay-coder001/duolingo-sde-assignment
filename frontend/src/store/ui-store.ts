@@ -2,11 +2,8 @@ import { create } from "zustand";
 
 import type { CoursePathResponse } from "@/types/course";
 
-type StatsPopoverId = "streak" | "hearts" | "gems" | "course" | null;
-
 type UiStoreState = {
   isHealthRefreshing: boolean;
-  openStatsPopover: StatsPopoverId;
   openSkillId: number | null;
   learnerRevision: number;
   cachedCoursePath: CoursePathResponse | null;
@@ -16,10 +13,6 @@ type UiStoreState = {
 type UiStoreActions = {
   /** Mark the Stage 1 health panel as refreshing without storing backend stats. */
   setHealthRefreshing: (isHealthRefreshing: boolean) => void;
-  /** Toggle one header stats popover; opening one closes the others. */
-  toggleStatsPopover: (popoverId: Exclude<StatsPopoverId, null>) => void;
-  /** Close every header stats popover. */
-  closeStatsPopover: () => void;
   /** Open or close the learning-path skill popover by skill id. */
   setOpenSkillId: (skillId: number | null) => void;
   /** Ask stats, daily-goal, and path widgets to refetch authoritative backend data. */
@@ -41,7 +34,6 @@ type UiStoreActions = {
  */
 export const useUiStore = create<UiStoreState & UiStoreActions>((set, get) => ({
   isHealthRefreshing: false,
-  openStatsPopover: null,
   openSkillId: null,
   learnerRevision: 0,
   cachedCoursePath: null,
@@ -49,21 +41,8 @@ export const useUiStore = create<UiStoreState & UiStoreActions>((set, get) => ({
   setHealthRefreshing: (isHealthRefreshing: boolean) => {
     set({ isHealthRefreshing });
   },
-  toggleStatsPopover: (popoverId: Exclude<StatsPopoverId, null>) => {
-    const current = get().openStatsPopover;
-    set({
-      openStatsPopover: current === popoverId ? null : popoverId,
-      openSkillId: null,
-    });
-  },
-  closeStatsPopover: () => {
-    set({ openStatsPopover: null });
-  },
   setOpenSkillId: (skillId: number | null) => {
-    set({
-      openSkillId: skillId,
-      openStatsPopover: skillId === null ? get().openStatsPopover : null,
-    });
+    set({ openSkillId: skillId });
   },
   bumpLearnerRevision: () => {
     set({ learnerRevision: get().learnerRevision + 1 });

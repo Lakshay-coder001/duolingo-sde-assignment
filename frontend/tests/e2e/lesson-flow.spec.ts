@@ -95,14 +95,37 @@ test("shows the out-of-hearts modal, refills with practice, and starts a lesson 
   await expect(outOfHearts.getByRole("button", { name: "Refill (+1 Heart)" })).toBeVisible();
   await outOfHearts.getByRole("button", { name: "Refill (+1 Heart)" }).click();
   await expect(page.getByText("+1 Heart restored!")).toBeVisible();
+  await expect(outOfHearts).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Coffee", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "CHECK" })).toBeVisible();
 
   const stats = await fetchLearnerStats(request);
   expect(stats.hearts).toBe(1);
+});
 
-  await outOfHearts.getByRole("button", { name: "Back to Path" }).click();
-  await expect(page).toHaveURL(/\/learn$/);
+test("refills a heart from the /learn Hearts popover when hearts are below max", async ({
+  page,
+  request,
+}) => {
   await startSkillLesson(page, "Food");
   await expect(page.getByRole("heading", { name: "Coffee", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Agua" }).click();
+  await page.getByRole("button", { name: "CHECK" }).click();
+  await page.getByRole("button", { name: "CONTINUE" }).click();
+  await page.getByRole("button", { name: "Quit lesson" }).click();
+  await page.getByRole("button", { name: "End Session" }).click();
+  await expect(page).toHaveURL(/\/learn$/);
+  await expect(page.getByRole("button", { name: "Hearts 4 of 5" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Hearts 4 of 5" }).click();
+  const heartsDialog = page.getByRole("dialog", { name: "Hearts details" });
+  await expect(heartsDialog).toBeVisible();
+  await heartsDialog.getByRole("button", { name: "Refill (+1 Heart)" }).click();
+  await expect(page.getByText("+1 Heart restored!")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hearts 5 of 5" })).toBeVisible();
+
+  const stats = await fetchLearnerStats(request);
+  expect(stats.hearts).toBe(5);
 });
 
 test("resumes the session at current_exercise_index after a mid-lesson refresh", async ({

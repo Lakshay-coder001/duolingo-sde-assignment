@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
 
 afterEach(() => {
   cleanup();
-  useUiStore.setState({ openSkillId: null, openStatsPopover: null });
+  useUiStore.setState({ openSkillId: null });
   useToastStore.setState({ toasts: [] });
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

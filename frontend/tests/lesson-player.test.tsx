@@ -160,6 +160,11 @@ describe("LessonPlayer", () => {
     expect(await screen.findByRole("dialog", { name: "Out of hearts" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Refill (+1 Heart)" }));
     expect(await screen.findByText("+1 Heart restored!")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Out of hearts" })).not.toBeInTheDocument();
+    });
+    expect(await screen.findByRole("button", { name: /Hola/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "CHECK" })).toBeInTheDocument();
   });
 
   it("abandons the session from the quit modal", async () => {

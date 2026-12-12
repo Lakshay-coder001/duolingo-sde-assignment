@@ -261,12 +261,17 @@ export function LessonPlayer({ lessonId }: LessonPlayerProps) {
     }
   };
 
+  /**
+   * Restore one heart after a failed session, then immediately start a fresh
+   * lesson so the out-of-hearts modal closes and the learner can continue.
+   */
   const practiceFromFailure = async () => {
     setIsPracticing(true);
     try {
       await practiceHeart();
       bumpLearnerRevision();
       pushToast(HEART_RESTORED_TOAST, "success");
+      retrySession();
     } catch (error: unknown) {
       pushToast(error instanceof Error ? error.message : "Could not restore a heart.", "error");
     } finally {

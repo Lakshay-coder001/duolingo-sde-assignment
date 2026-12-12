@@ -24,6 +24,8 @@ type StatsLoadState = "loading" | "ready" | "error";
 
 type StatsBarPlacement = "header" | "sidebar";
 
+type StatsPopoverId = "streak" | "hearts" | "gems" | "course" | null;
+
 type StatsBarProps = {
   placement?: StatsBarPlacement;
 };
@@ -32,7 +34,8 @@ type StatsBarProps = {
  * Sticky header stats with interactive streak, gems, hearts, and course popovers.
  * Values always come from `GET /api/v1/me/stats`; the client never invents XP or hearts.
  * Desktop (`lg`) renders this bar at the top of the right rail; smaller screens keep
- * the sticky page header.
+ * the sticky page header. Popover open state stays local to this instance so the
+ * hidden sibling `StatsBar` cannot dismiss a click on the visible popover.
  */
 export function StatsBar({ placement = "header" }: StatsBarProps) {
   const [loadState, setLoadState] = useState<StatsLoadState>("loading");
@@ -41,9 +44,8 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
   const [countdown, setCountdown] = useState<number | null>(null);
   const [isPracticing, setIsPracticing] = useState(false);
   const [requestId, setRequestId] = useState(0);
-  const openStatsPopover = useUiStore((state) => state.openStatsPopover);
-  const toggleStatsPopover = useUiStore((state) => state.toggleStatsPopover);
-  const closeStatsPopover = useUiStore((state) => state.closeStatsPopover);
+  const [openPopover, setOpenPopover] = useState<StatsPopoverId>(null);
+  const setOpenSkillId = useUiStore((state) => state.setOpenSkillId);
   const learnerRevision = useUiStore((state) => state.learnerRevision);
   const bumpLearnerRevision = useUiStore((state) => state.bumpLearnerRevision);
   const pushToast = useToastStore((state) => state.pushToast);
@@ -80,6 +82,19 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
     setRequestId((current) => current + 1);
   }, []);
 
+  const closePopover = useCallback(() => {
+    setOpenPopover(null);
+  }, []);
+
+  /**
+   * Toggle one stats popover and close any open skill popover so only one overlay
+   * stays active at a time.
+   */
+  const togglePopover = (popoverId: Exclude<StatsPopoverId, null>) => {
+    setOpenPopover((current) => (current === popoverId ? null : popoverId));
+    setOpenSkillId(null);
+  };
+
   useEffect(() => {
     if (countdown === null || countdown <= 0) {
       return;
@@ -90,8 +105,11 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
     return () => window.clearInterval(timer);
   }, [countdown]);
 
-  useDismissable(popoverRef, openStatsPopover !== null, closeStatsPopover);
+  useDismissable(popoverRef, openPopover !== null, closePopover);
 
+  /**
+   * Restore one heart through the practice endpoint and refresh local stats.
+   */
   const handlePractice = async () => {
     if (!stats || stats.hearts >= stats.max_hearts || isPracticing) {
       return;
@@ -145,20 +163,20 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
       <div ref={popoverRef} className="relative flex items-center justify-end gap-1 sm:gap-3">
         <button
           type="button"
-          aria-expanded={openStatsPopover === "course"}
+          aria-expanded={openPopover === "course"}
           aria-haspopup="dialog"
           aria-label="Course language"
-          onClick={() => toggleStatsPopover("course")}
+          onClick={() => togglePopover("course")}
           className="rounded-xl p-2 hover:bg-duo-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-duo-blue"
         >
           <CourseFlag className="h-6 w-9" />
         </button>
         <button
           type="button"
-          aria-expanded={openStatsPopover === "streak"}
+          aria-expanded={openPopover === "streak"}
           aria-haspopup="dialog"
           aria-label={`Streak ${stats.current_streak}`}
-          onClick={() => toggleStatsPopover("streak")}
+          onClick={() => togglePopover("streak")}
           className="inline-flex items-center gap-1 rounded-xl px-2 py-1 font-extrabold text-duo-orange hover:bg-duo-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-duo-blue"
         >
           <FlameStatIcon className="h-6 w-6" />
@@ -172,10 +190,10 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
         ) : null}
         <button
           type="button"
-          aria-expanded={openStatsPopover === "gems"}
+          aria-expanded={openPopover === "gems"}
           aria-haspopup="dialog"
           aria-label={`Gems ${stats.gems}`}
-          onClick={() => toggleStatsPopover("gems")}
+          onClick={() => togglePopover("gems")}
           className="inline-flex items-center gap-1 rounded-xl px-2 py-1 font-extrabold text-duo-blue hover:bg-duo-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-duo-blue"
         >
           <GemStatIcon className="h-6 w-6" />
@@ -183,17 +201,17 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
         </button>
         <button
           type="button"
-          aria-expanded={openStatsPopover === "hearts"}
+          aria-expanded={openPopover === "hearts"}
           aria-haspopup="dialog"
           aria-label={`Hearts ${stats.hearts} of ${stats.max_hearts}`}
-          onClick={() => toggleStatsPopover("hearts")}
+          onClick={() => togglePopover("hearts")}
           className="inline-flex items-center gap-1 rounded-xl px-2 py-1 font-extrabold text-duo-red hover:bg-duo-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-duo-blue"
         >
           <HeartStatIcon className="h-6 w-6" />
           {stats.hearts}
         </button>
 
-        {openStatsPopover === "course" ? (
+        {openPopover === "course" ? (
           <div
             role="dialog"
             aria-label="Course switcher"
@@ -206,7 +224,7 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
           </div>
         ) : null}
 
-        {openStatsPopover === "streak" ? (
+        {openPopover === "streak" ? (
           <div
             role="dialog"
             aria-label="Streak details"
@@ -219,7 +237,7 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
           </div>
         ) : null}
 
-        {openStatsPopover === "gems" ? (
+        {openPopover === "gems" ? (
           <div
             role="dialog"
             aria-label="Gems details"
@@ -230,7 +248,7 @@ export function StatsBar({ placement = "header" }: StatsBarProps) {
           </div>
         ) : null}
 
-        {openStatsPopover === "hearts" ? (
+        {openPopover === "hearts" ? (
           <div
             role="dialog"
             aria-label="Hearts details"

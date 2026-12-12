@@ -19,7 +19,6 @@ afterEach(() => {
   cleanup();
   useUiStore.setState({
     openSkillId: null,
-    openStatsPopover: null,
     learnerRevision: 0,
     cachedCoursePath: null,
   });
