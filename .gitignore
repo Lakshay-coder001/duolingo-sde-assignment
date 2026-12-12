@@ -1,4 +1,4 @@
-# Root ignore rules for MTSDuolingo (`mts_duo_prj`).
+# Root ignore rules for duolingo-sde-assignment.
 
 # Local environment files (commit only `.env.example`)
 .env
@@ -17,6 +17,7 @@ backend/.pytest_cache/
 backend/.ruff_cache/
 backend/data/*.db
 backend/data/*.db-*
+backend/test-result/
 backend/test-results/
 
 # Frontend

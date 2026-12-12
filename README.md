@@ -1,8 +1,8 @@
-# MTSDuolingo
+# duolingo-sde-assignment
 
-`MTSDuolingo` is a full-stack Duolingo-inspired language-learning app. A learner moves through a Spanish skill path, completes five exercise types, earns XP, keeps a UTC daily streak, loses and regenerates hearts, and sees persisted progress after refresh.
+This repository is a full-stack Duolingo-inspired language-learning app. A learner moves through a Spanish skill path, completes five exercise types, earns XP, keeps a UTC daily streak, loses and regenerates hearts, and sees persisted progress after refresh.
 
-- **GitHub:** `[GitHub Repo URL]`
+- **GitHub:** [https://github.com/Lakshay-coder001/duolingo-sde-assignment](https://github.com/Lakshay-coder001/duolingo-sde-assignment)
 - **Live demo:** `[Live Demo URL]`
 
 The demo is a single default learner (`demo_learner` / Demo Learner). The backend is authoritative for XP, hearts, streak, unlocks, and lesson correctness.
@@ -13,24 +13,24 @@ Playwright captured these `1440×900` views from the running local app.
 
 ### Light Mode
 
-| Learn | Lesson |
-|---|---|
+| Learn                                                         | Lesson                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
 | ![Learn path in Light Mode](docs/screenshots/learn-light.png) | ![Food lesson in Light Mode](docs/screenshots/lesson-light.png) |
 
-| Leaderboard | Profile |
-|---|---|
+| Leaderboard                                                          | Profile                                                      |
+| -------------------------------------------------------------------- | ------------------------------------------------------------ |
 | ![Leaderboard in Light Mode](docs/screenshots/leaderboard-light.png) | ![Profile in Light Mode](docs/screenshots/profile-light.png) |
 
 ### Dark Mode
 
 Dark Mode is the one bonus feature authorized for this project. It is **OFF** by default and can be turned on from **Settings → Appearance → Dark mode**.
 
-| Learn | Lesson |
-|---|---|
+| Learn                                                       | Lesson                                                        |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
 | ![Learn path in Dark Mode](docs/screenshots/learn-dark.png) | ![Food lesson in Dark Mode](docs/screenshots/lesson-dark.png) |
 
-| Leaderboard | Profile |
-|---|---|
+| Leaderboard                                                        | Profile                                                    |
+| ------------------------------------------------------------------ | ---------------------------------------------------------- |
 | ![Leaderboard in Dark Mode](docs/screenshots/leaderboard-dark.png) | ![Profile in Dark Mode](docs/screenshots/profile-dark.png) |
 
 ## Features
@@ -56,12 +56,12 @@ Other bonus systems (audio/TTS, speech recognition, real Super/payments, social 
 
 ## Tech stack
 
-| Layer | Choice |
-|---|---|
-| Frontend | Next.js App Router, TypeScript, Tailwind CSS v4, Zustand, Framer Motion, Lucide React |
-| Backend | Python 3.13, FastAPI, Pydantic v2, synchronous SQLAlchemy 2.x, Alembic |
-| Database | SQLite (`PRAGMA foreign_keys=ON`, `busy_timeout=5000`, WAL) |
-| Tests | Pytest + HTTPX, Vitest + React Testing Library, Playwright |
+| Layer          | Choice                                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| Frontend       | Next.js App Router, TypeScript, Tailwind CSS v4, Zustand, Framer Motion, Lucide React              |
+| Backend        | Python 3.13, FastAPI, Pydantic v2, synchronous SQLAlchemy 2.x, Alembic                             |
+| Database       | SQLite (`PRAGMA foreign_keys=ON`, `busy_timeout=5000`, WAL)                                        |
+| Tests          | Pytest + HTTPX, Vitest + React Testing Library, Playwright                                         |
 | Hosting target | Vercel (frontend) + one Railway FastAPI service (`--workers 1`) with SQLite on a persistent volume |
 
 ## Architecture
@@ -84,10 +84,7 @@ Request flow:
 ## Folder structure
 
 ```text
-mts_duo_prj/                  # repo: MTSDuolingo
-├── AGENTS.md
-├── IMPLEMENTATION_PLAN.md
-├── IMPLEMENTATION_PROGRESS.md
+duolingo-sde-assignment/
 ├── README.md
 ├── docs/
 │   └── screenshots/          # Light and Dark Mode README screenshots
@@ -167,40 +164,187 @@ npm run dev
 
 ## Environment variables
 
-Commit only `.env.example`. Real `.env` / `.env.local` files stay gitignored.
+Use the `.env.example` files as templates when setting up locally. Real `.env` and `.env.local` files are gitignored so environment-specific settings and secrets are never committed to GitHub.
 
 ### Backend (`backend/.env`)
 
-| Variable | Local example | Production notes |
-|---|---|---|
+| Variable       | Local example                  | Production notes                                                                                                                                                      |
+| -------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL` | `sqlite:///./data/duolingo.db` | Railway volume: **`sqlite:////data/duolingo.db`** (four slashes). Three slashes would point at a relative path inside the container, which is not the mounted volume. |
-| `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins, including the Vercel production URL. |
-| `APP_TIMEZONE` | `UTC` | Streak and activity dates use UTC calendar days. |
+| `CORS_ORIGINS` | `http://localhost:3000`        | Comma-separated browser origins, including the Vercel production URL.                                                                                                 |
+| `APP_TIMEZONE` | `UTC`                          | Streak and activity dates use UTC calendar days.                                                                                                                      |
 
 ### Frontend (`frontend/.env.local`)
 
-| Variable | Local example | Production notes |
-|---|---|---|
+| Variable                   | Local example           | Production notes                                     |
+| -------------------------- | ----------------------- | ---------------------------------------------------- |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Public Railway HTTPS origin, with no trailing slash. |
 
 ## Database schema
 
-SQLite tables, integer primary keys, and named foreign keys:
+```mermaid
+erDiagram
+  users ||--|| user_stats : has
+  courses ||--o{ units : contains
+  units ||--o{ skills : contains
+  skills ||--o| skills : required_previous_skill_id
+  skills ||--o{ lessons : contains
+  lessons ||--o{ exercises : contains
+  users ||--o{ lesson_sessions : starts
+  lessons ||--o{ lesson_sessions : attempted_in
+  lesson_sessions ||--o{ exercise_attempts : records
+  exercises ||--o{ exercise_attempts : answered_in
+  users ||--o{ user_lesson_completions : completes
+  lessons ||--o{ user_lesson_completions : completed_by
+  users ||--o{ user_skill_progress : tracks
+  skills ||--o{ user_skill_progress : tracked_for
+  users ||--o{ daily_activities : earns
 
-| Table | Role | Key relationships |
-|---|---|---|
-| `users` | Learners. The demo user has `is_default = true`. | 1:1 `user_stats` |
-| `user_stats` | Authoritative XP, streak, hearts, gems, daily goal | `user_id` → `users.id` |
-| `courses` | Seeded Spanish course | 1:N `units` |
-| `units` | Unit 1–3 banners | `course_id` → `courses.id`; 1:N `skills` |
-| `skills` | Path nodes | `unit_id` → `units.id`; optional `required_previous_skill_id` |
-| `lessons` | Ordered lessons in a skill | `skill_id` → `skills.id`; 1:N `exercises` |
-| `exercises` | Prompts plus server-only `correct_answer_json` | `lesson_id` → `lessons.id` |
-| `lesson_sessions` | One attempt: `in_progress`, `completed`, `failed`, `abandoned` | `user_id`, `lesson_id` |
-| `exercise_attempts` | One submitted answer | Unique `(session_id, request_id)` and `(session_id, exercise_id)` |
-| `user_lesson_completions` | First-clear vs replay | Unique `(user_id, lesson_id)` |
-| `user_skill_progress` | Completed lessons, crowns, unlocks | Unique `(user_id, skill_id)` |
-| `daily_activities` | UTC-day XP | Unique `(user_id, activity_date)` |
+  users {
+    int id PK
+    string username UK
+    string display_name
+    string avatar_color
+    boolean is_default
+    datetime created_at
+    boolean is_active
+  }
+
+  user_stats {
+    int id PK
+    int user_id FK,UK
+    int total_xp
+    int current_streak
+    int longest_streak
+    int hearts
+    int max_hearts
+    int gems
+    int daily_xp_goal
+    datetime last_heart_regeneration_at
+    date last_activity_date
+  }
+
+  courses {
+    int id PK
+    string code UK
+    string title
+    string description
+    string source_language
+    string target_language
+    boolean is_active
+  }
+
+  units {
+    int id PK
+    int course_id FK
+    string code UK
+    string title
+    string description
+    string theme_color
+    int order_index
+  }
+
+  skills {
+    int id PK
+    int unit_id FK
+    string code UK
+    string title
+    string description
+    string icon_key
+    int order_index
+    int required_previous_skill_id FK
+  }
+
+  lessons {
+    int id PK
+    int skill_id FK
+    string code UK
+    string title
+    int order_index
+    int xp_reward
+    boolean is_active
+  }
+
+  exercises {
+    int id PK
+    int lesson_id FK
+    string code UK
+    string exercise_type
+    string prompt
+    string instruction
+    string explanation
+    json correct_answer_json
+    json options_json
+    json content_json
+    int order_index
+  }
+
+  lesson_sessions {
+    int id PK
+    int user_id FK
+    int lesson_id FK
+    string status
+    int current_exercise_index
+    int correct_count
+    int mistakes_count
+    int xp_awarded
+    datetime started_at
+    datetime completed_at
+  }
+
+  exercise_attempts {
+    int id PK
+    int session_id FK
+    int exercise_id FK
+    string request_id
+    json submitted_answer_json
+    boolean is_correct
+    datetime answered_at
+  }
+
+  user_lesson_completions {
+    int id PK
+    int user_id FK
+    int lesson_id FK
+    datetime first_completed_at
+    int completions_count
+  }
+
+  user_skill_progress {
+    int id PK
+    int user_id FK
+    int skill_id FK
+    int completed_lessons
+    int total_lessons
+    int crowns
+    boolean is_completed
+    datetime updated_at
+  }
+
+  daily_activities {
+    int id PK
+    int user_id FK
+    date activity_date
+    int xp_earned
+  }
+```
+
+SQLite tables, integer primary keys, and named foreign keys. Composite unique keys: `exercise_attempts(session_id, request_id)`, `exercise_attempts(session_id, exercise_id)`, `user_lesson_completions(user_id, lesson_id)`, `user_skill_progress(user_id, skill_id)`, and `daily_activities(user_id, activity_date)`.
+
+| Table                     | Purpose & Design Notes                                                                                                       | Key relationships                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `users`                   | Stores learner accounts (seeded demo learner `is_default = true` plus 9 seeded leaderboard rivals).                           | 1:1 `user_stats`                                                  |
+| `user_stats`              | Authoritative server-owned counters: `total_xp`, `current_streak`, `longest_streak`, `hearts`, `gems`, `daily_xp_goal`, and `last_heart_regeneration_at` for lazy 30-min regen. | `user_id` → `users.id`                                            |
+| `courses`                 | Top-level language course metadata (`spanish-basics`) keyed by stable `code` slugs for idempotent seeding.                   | 1:N `units`                                                       |
+| `units`                   | Thematic sections (Units 1–3) holding title, description, `theme_color` banner hex, and display order.                       | `course_id` → `courses.id`; 1:N `skills`                          |
+| `skills`                  | Individual nodes on the path tree; supports linear lock/unlock progression across units.                                     | `unit_id` → `units.id`; optional `required_previous_skill_id`     |
+| `lessons`                 | Ordered lessons inside each skill with configurable `xp_reward` (default `10`).                                              | `skill_id` → `skills.id`; 1:N `exercises`                         |
+| `exercises`               | Stores prompts, `content_json`, `options_json`, and server-only `correct_answer_json` + `explanation` (never sent pre-submit). | `lesson_id` → `lessons.id`                                        |
+| `lesson_sessions`         | Tracks active or finished lesson attempts (`in_progress`, `completed`, `failed`, `abandoned`), current index, and mistakes.  | `user_id`, `lesson_id`                                            |
+| `exercise_attempts`       | Records each submitted answer; enforces idempotent retries and prevents answering the same exercise twice in one session.    | Unique `(session_id, request_id)` and `(session_id, exercise_id)` |
+| `user_lesson_completions` | Tracks distinct cleared lessons per learner so replaying a lesson awards `5 XP` without double-counting skill progress.      | Unique `(user_id, lesson_id)`                                     |
+| `user_skill_progress`     | Persists `completed_lessons`, `total_lessons`, `crowns`, and `is_completed` per skill.                                       | Unique `(user_id, skill_id)`                                      |
+| `daily_activities`        | Logs XP earned per UTC calendar day (`YYYY-MM-DD`) to drive the Daily XP Goal bar and streak calculation.                    | Unique `(user_id, activity_date)`                                 |
 
 Seeded first load: Skill 1 Greetings is completed, Food is available, later skills are locked. Default learner starts at `30` XP, streak `1`, `5` hearts, daily goal `20`. Catalog size: 1 course, 3 units, 7 skills, 17 lessons, 85 exercises, 10 leaderboard users.
 
@@ -228,24 +372,24 @@ On Railway, `backend/start.sh` creates the SQLite parent directory, then runs `a
 
 Base URL locally: `http://localhost:8000`. Errors use `{ "detail": "...", "code": "..." }`. Lesson and session payloads never include `correct_answer_json`.
 
-| Method | Path | Notes |
-|---|---|---|
-| `GET` | `/health` | App + SQLite readiness |
-| `GET` | `/api/v1/courses` | Active courses |
-| `GET` | `/api/v1/courses/{course_id}/path` | Units, skills, lock state |
-| `GET` | `/api/v1/lessons/{lesson_id}` | Sanitized lesson; `403` if locked |
-| `GET` | `/api/v1/me/stats` | Stats after lazy heart regen |
-| `GET` | `/api/v1/me/progress` | Completed lessons and skill progress |
-| `GET` | `/api/v1/profile` | Identity, stats, derived milestones |
-| `PATCH` | `/api/v1/me/goal` | Daily XP goal `10`–`100` |
-| `POST` | `/api/v1/me/reset` | Restore seeded demo progress |
-| `POST` | `/api/v1/hearts/practice` | Mocked `+1` heart |
-| `GET` | `/api/v1/leaderboard` | Ranked by XP |
-| `POST` | `/api/v1/sessions` | Start/resume; `403` locked, `409` no hearts, `422` empty lesson |
-| `GET` | `/api/v1/sessions/{session_id}` | Resume payload |
-| `POST` | `/api/v1/sessions/{session_id}/answers` | Idempotent `request_id` |
-| `POST` | `/api/v1/sessions/{session_id}/complete` | Award XP once after every exercise is answered |
-| `POST` | `/api/v1/sessions/{session_id}/abandon` | Quit confirmation |
+| Method  | Path                                     | Notes                                                           |
+| ------- | ---------------------------------------- | --------------------------------------------------------------- |
+| `GET`   | `/health`                                | App + SQLite readiness                                          |
+| `GET`   | `/api/v1/courses`                        | Active courses                                                  |
+| `GET`   | `/api/v1/courses/{course_id}/path`       | Units, skills, lock state                                       |
+| `GET`   | `/api/v1/lessons/{lesson_id}`            | Sanitized lesson; `403` if locked                               |
+| `GET`   | `/api/v1/me/stats`                       | Stats after lazy heart regen                                    |
+| `GET`   | `/api/v1/me/progress`                    | Completed lessons and skill progress                            |
+| `GET`   | `/api/v1/profile`                        | Identity, stats, derived milestones                             |
+| `PATCH` | `/api/v1/me/goal`                        | Daily XP goal `10`–`100`                                        |
+| `POST`  | `/api/v1/me/reset`                       | Restore seeded demo progress                                    |
+| `POST`  | `/api/v1/hearts/practice`                | Mocked `+1` heart                                               |
+| `GET`   | `/api/v1/leaderboard`                    | Ranked by XP                                                    |
+| `POST`  | `/api/v1/sessions`                       | Start/resume; `403` locked, `409` no hearts, `422` empty lesson |
+| `GET`   | `/api/v1/sessions/{session_id}`          | Resume payload                                                  |
+| `POST`  | `/api/v1/sessions/{session_id}/answers`  | Idempotent `request_id`                                         |
+| `POST`  | `/api/v1/sessions/{session_id}/complete` | Award XP once after every exercise is answered                  |
+| `POST`  | `/api/v1/sessions/{session_id}/abandon`  | Quit confirmation                                               |
 
 ### Examples
 
@@ -384,7 +528,7 @@ This README describes the intended Vercel + Railway layout. GitHub push and host
 Optional local image check, if Docker Desktop is running:
 
 ```powershell
-docker build -t mts-duolingo-backend ./backend
+docker build -t duolingo-sde-assignment-backend ./backend
 ```
 
 ### Frontend on Vercel
@@ -415,5 +559,5 @@ Copy `/tmp/duolingo-backup.sqlite` off the container, and also take a Railway vo
 
 ## Links
 
-- GitHub repository: `[GitHub Repo URL]`
+- GitHub repository: [https://github.com/Lakshay-coder001/duolingo-sde-assignment](https://github.com/Lakshay-coder001/duolingo-sde-assignment)
 - Live demo: `[Live Demo URL]`
