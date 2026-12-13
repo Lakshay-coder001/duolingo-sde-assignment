@@ -5,7 +5,10 @@ This repository is a full-stack Duolingo-inspired language-learning app. A learn
 - **GitHub:** [https://github.com/Lakshay-coder001/duolingo-sde-assignment](https://github.com/Lakshay-coder001/duolingo-sde-assignment)
 - **Live demo:** [https://duolingo-sde-assignment.vercel.app](https://duolingo-sde-assignment.vercel.app)
 
-The demo is a single default learner (`demo_learner` / Demo Learner). The backend is authoritative for XP, hearts, streak, unlocks, and lesson correctness.
+### Seeded Scope & Demo Learner
+
+- **Demo user (no login required):** Every request opens as the pre-seeded default learner (`demo_learner` / `Demo Learner`), starting with **30 XP**, **5 hearts**, a **1-day streak**, **Greetings** completed, and **Food** unlocked. You can restore this initial state anytime via **Settings → RESET DEMO PROGRESS**.
+- **One seeded language course:** **Spanish** (for English speakers), seeded with **3 units**, **7 skills**, and **17 lessons** across 5 interactive exercise types, plus **9 seeded leaderboard rivals**.
 
 ## Screenshots
 
@@ -23,7 +26,7 @@ Playwright captured these `1440×900` views from the running local app.
 
 ### Dark Mode
 
-Dark Mode is the one bonus feature authorized for this project. It is **OFF** by default and can be turned on from **Settings → Appearance → Dark mode**.
+Dark Mode is one of the two implemented bonus features (alongside Responsive Design). It is **OFF** by default so first load matches Duolingo Light Mode, and can be turned on from **Settings → Appearance → Dark mode**.
 
 | Learn                                                       | Lesson                                                        |
 | ----------------------------------------------------------- | ------------------------------------------------------------- |
@@ -45,12 +48,11 @@ Dark Mode is the one bonus feature authorized for this project. It is **OFF** by
 - Seeded leaderboard ranked by XP
 - Profile stats, derived milestone cards, and a `"Full Badges System — Coming Soon"` card
 - Required Coming Soon placeholders: Settings audio/notifications/account, More Languages, Speaking & Pronunciation, Super/Shop, Friends & Social
-- Responsive desktop, tablet, and mobile layouts
 
-### Authorized Dark Mode
+### Bonus Features Implemented (2)
 
-- Settings selector persists `mts-duo-dark-mode`
-- Light Mode remains the first-load default
+- **Responsive Design:** Adapted desktop, tablet, and mobile layouts (desktop 3-column layout, tablet icon-only rail, mobile bottom nav, and sticky mobile stats/unit headers)
+- **Dark Mode:** Toggleable via **Settings → Appearance → Dark mode** (`mts-duo-dark-mode` in `localStorage`), with Light Mode as the first-load default
 
 Other bonus systems (audio/TTS, speech recognition, real Super/payments, social graph, multi-language courses, OAuth, full badge engine, timed/legendary mode) stay locked Coming Soon placeholders.
 
@@ -80,6 +82,58 @@ Request flow:
 2. Starting a lesson calls `POST /api/v1/sessions`. The backend checks unlocks, hearts, and exercise count, then returns sanitized exercises.
 3. Each answer is evaluated on the server. The client never sends correctness, XP, or heart totals.
 4. Completing a lesson awards XP once, updates skill progress, streak, and daily activity, then persists everything in SQLite.
+
+## Application Workflow
+
+Every request is resolved as the seeded default learner `demo_learner` (`User.is_default == True`) through `get_current_user`. The browser never sends XP, hearts, streak, correctness, or unlocks. Zustand holds only transient UI: `useUiStore` (path cache, skill popover, `learnerRevision`, reset dialog), `useLessonStore` (the lesson state machine and the current `request_id`), and `useToastStore` (toasts). FastAPI services write SQLite.
+
+```mermaid
+flowchart TD
+  Learn["/learn"] --> User["Resolve demo_learner"]
+  User --> Stats["GET /api/v1/me/stats"]
+  User --> Path["GET /api/v1/courses/course_id/path"]
+  Stats --> Regen["Lazy 30-minute UTC heart regen in user_stats"]
+  Path --> Nodes["completed, available, or locked nodes"]
+  Nodes --> Fade["useUiStore caches the path and fades it in"]
+  Nodes --> Popover["Skill popover"]
+  Popover --> Session["POST /api/v1/sessions"]
+  Session -->|"403 locked"| Locked["Skill locked screen"]
+  Session -->|"409 no hearts"| NoHearts["Cannot start"]
+  Session -->|"200 start or resume"| Player["useLessonStore"]
+  Player --> Answer["POST /api/v1/sessions/session_id/answers"]
+  Answer -->|"correct"| Next["Advance to the next exercise"]
+  Answer -->|"wrong"| Heart["Deduct 1 heart"]
+  Heart -->|"hearts reach 0"| Fail["OutOfHeartsModal"]
+  Fail --> Practice["POST /api/v1/hearts/practice"]
+  Fail --> Back["Back to /learn"]
+  Player --> Quit["POST /api/v1/sessions/session_id/abandon"]
+  Next -->|"all exercises answered"| Complete["POST /api/v1/sessions/session_id/complete"]
+  Complete --> Award["10 XP first clear or 5 XP replay"]
+  Award --> Persist["daily_activities, streak, crowns, next-skill unlock"]
+  Persist --> Bump["bumpLearnerRevision"]
+  Bump --> Learn
+  Bump --> Pages["/leaderboard, /profile, and /settings"]
+```
+
+### 1. App entry and learning path (`/learn`)
+
+`/` redirects to `/learn`. The shell loads `GET /api/v1/me/stats`, which applies lazy heart regeneration: one heart every 30 UTC minutes, up to `max_hearts` (5), stored on `user_stats`. `LearningPath` loads the active Spanish course with `GET /api/v1/courses` and `GET /api/v1/courses/{course_id}/path`. The seed is 3 units, 7 skills, and 17 lessons. Each skill is `completed`, `available`, or `locked`. The available node shows a progress ring; a completed node shows a gold crown; a locked node has neither. The last successful path is kept in `useUiStore.cachedCoursePath` so a return to `/learn` can render immediately and fade in (`opacity` and a short vertical offset, skipped when reduced motion is on) while a fresh fetch replaces it. `learnerRevision` refetches stats, the path, and the daily-goal card.
+
+### 2. Starting or resuming a lesson (`/lesson/[lessonId]`)
+
+Clicking a node opens the skill popover from `useUiStore.openSkillId`. A locked skill only explains the unlock rule. An available skill links to `START +10 XP`; a completed skill links to `PRACTICE +5 XP`. That link opens `/lesson/[lessonId]`, and `LessonPlayer` calls `POST /api/v1/sessions`. The backend checks the same skill lock as `GET /api/v1/lessons/{lesson_id}` (`403`, `SKILL_LOCKED`), regenerates hearts, then rejects the start when `hearts <= 0` (`409`, `NO_HEARTS`) or the lesson has no exercises (`422`). A successful call returns sanitized exercises with no `correct_answer_json`. If an `in_progress` session already exists for that lesson, the same POST resumes it, including after a refresh, and `useLessonStore.hydrateSession` restores the current exercise index and prior attempts.
+
+### 3. Interactive exercise loop, hearts, and quit
+
+Each lesson uses the five exercise types `multiple_choice`, `translate`, `match_pairs`, `fill_blank`, and `type_answer`. `useLessonStore` moves through `loading`, `ready`, `submitting`, `feedback_correct`, `feedback_incorrect`, `completed`, `failed`, and `error`. Each step gets one `crypto.randomUUID()` `request_id`; a network retry reuses that id. `POST /api/v1/sessions/{session_id}/answers` evaluates the answer on the server, stores an `exercise_attempts` row (`UNIQUE(session_id, request_id)` and `UNIQUE(session_id, exercise_id)`), and returns `is_correct` plus `correct_answer_display`. The same `request_id` replays the stored result. A different `request_id` for an already answered exercise returns `409`. A wrong answer decrements `user_stats.hearts` by 1. At zero hearts the session becomes `failed` and `OutOfHeartsModal` offers `Refill (+1 Heart)`, which calls `POST /api/v1/hearts/practice` (`409` if hearts are already full) and restarts the lesson, or `Back to Path`, which returns to `/learn`. Quitting confirms, then `POST /api/v1/sessions/{session_id}/abandon` marks the session `abandoned`. Hearts already lost stay lost.
+
+### 4. Lesson completion, XP, UTC streak, and unlocks
+
+After every exercise has an attempt, Continue calls `POST /api/v1/sessions/{session_id}/complete`. The status change is an atomic `UPDATE ... WHERE status = 'in_progress'`. The first clear awards the lesson reward, `10 XP`; a later clear of the same lesson awards `5 XP`. XP is added to `user_stats.total_xp` and to that UTC day's `daily_activities.xp_earned`. The streak advances only when `last_activity_date` is the previous UTC day, stays put on the same UTC day, and resets to 1 after a gap. `user_lesson_completions` records the clear. `user_skill_progress` updates lesson counts and sets `crowns` when every lesson in the skill is complete. The next skill becomes `available` only when every active lesson in the previous skill is complete. `bumpLearnerRevision` then makes `/learn`, the stats bar, and other subscribed screens refetch.
+
+### 5. Leaderboard, profile, and settings
+
+`/leaderboard` reads `GET /api/v1/leaderboard` (`total_xp DESC, id ASC`) and scrolls the `is_current_user` row into view. `/profile` reads `GET /api/v1/profile` and shows derived milestone cards (First Lesson, Skill Complete, Streak Started, XP Collector, Daily Goal) plus the badges Coming Soon placeholder. `/settings` edits the daily XP goal with `PATCH /api/v1/me/goal` (`10`–`100`; outside that range is `422`) and toasts `Daily XP goal updated`. Dark mode is a local `<html class="dark">` toggle stored in `localStorage` under `mts-duo-dark-mode`; missing or invalid values stay `OFF` and nothing is written to the API. `Reset demo progress` calls `POST /api/v1/me/reset`, restores the seeded Skill 1 starting state, and bumps `learnerRevision`. Friends, status, Super, shop, audio, speaking, notifications, extra languages, and the full badge engine stay Coming Soon placeholders and do not persist.
 
 ## Folder structure
 
