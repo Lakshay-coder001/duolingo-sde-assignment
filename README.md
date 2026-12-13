@@ -610,14 +610,14 @@ sqlite3 /data/duolingo.db ".backup /tmp/duolingo-backup.sqlite"
 
 Copy `/tmp/duolingo-backup.sqlite` off the container, and also take a Railway volume snapshot. WAL mode means `/data/duolingo.db-wal` and `/data/duolingo.db-shm` exist beside the main file; the `.backup` command produces a consistent snapshot.
 
-## Demo auth, reset, and limitations
+## Assumptions & Limitations
 
-- There is no login screen. Every request resolves the default learner with `User.is_default == True`.
-- **Settings → RESET DEMO PROGRESS** calls `POST /api/v1/me/reset`. That restores the seeded Skill 1 starting state: `30` XP, streak `1`, `5` hearts, goal `20`, Greetings completed, later skills locked, and no leftover sessions.
-- Gems are mocked. Hearts refill through lazy UTC regeneration (`1` heart / `30` minutes) or the mocked `Refill (+1 Heart)` action.
-- Leaderboard rivals are seeded users. League promotion, friends, Super, shop, audio, and extra languages are Coming Soon UI only.
-- Dark Mode is a local appearance preference. It is not stored on the server.
-- SQLite + one Railway replica is an assignment-scale persistence design. It is not a multi-instance production database.
+- **Single Demo Learner (No Login/OAuth):** Following the assignment's simplified-auth scope, there is no sign-up or login gate. Every request resolves the seeded default learner (`demo_learner`, `User.is_default == True`). Using **Settings → RESET DEMO PROGRESS** (`POST /api/v1/me/reset`) restores the initial Skill 1 state (`30` XP, streak `1`, `5` hearts, daily goal `20`, Greetings completed, later skills locked, and no leftover sessions).
+- **Single Seeded Course & Linear Unlocks:** One active course (**Spanish** for English speakers: 3 units, 7 skills, 17 lessons) is seeded. Skills unlock strictly in order via `required_previous_skill_id` once every active lesson in the previous skill is completed. First-time lesson completion awards `10 XP`; replaying an already-completed lesson awards `5 XP` without double-counting skill progress.
+- **UTC Calendar Days & Lazy Heart Regeneration:** Daily XP (`today_xp`), `daily_activities`, and streak increments/resets are evaluated in **UTC** (`APP_TIMEZONE=UTC`) rather than per-client local timezones. Hearts regenerate lazily on reads/session starts (`1` heart every `30` UTC minutes up to `5`) instead of via a background cron worker, alongside the mocked `Refill (+1 Heart)` action (`POST /api/v1/hearts/practice`).
+- **Server-Authoritative Lesson Loop:** Answer correctness, XP, streaks, unlocks, and heart deductions are evaluated exclusively by FastAPI (`correct_answer_json` is never sent to the browser before submission).
+- **Mocked & Deferred Features:** Gems (`500` starting balance), leaderboard rivals (`9` seeded users in a static Bronze League), Streak Society, Friend Streaks, Super Duolingo, Shop, Quests, Practice Hub, audio/TTS, pronunciation/speaking checks, and extra languages remain mocked or Coming Soon UI placeholders.
+- **Local Appearance & Single-Writer SQLite:** Dark Mode (`mts-duo-dark-mode`) is stored locally in `localStorage` (`OFF` by default) rather than on the backend. Persistence uses SQLite (WAL mode) on a single Railway replica (`--workers 1`, overlapping deploys disabled) — designed as an assignment-scale database rather than a multi-instance cluster.
 
 ## Links
 
