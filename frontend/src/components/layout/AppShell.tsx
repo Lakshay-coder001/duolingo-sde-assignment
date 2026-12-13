@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <LeftSidebar />
       <div className="flex min-w-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="sticky top-0 z-30 lg:hidden">
+          <div className="sticky top-0 z-50 lg:hidden">
             <StatsBar placement="header" />
           </div>
           <main className="min-w-0 flex-1 px-3 pt-4 pb-24 md:pb-8 lg:pt-6">{children}</main>

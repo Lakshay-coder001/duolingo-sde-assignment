@@ -46,6 +46,70 @@ describe("StatsBar", () => {
     expect(screen.getByRole("button", { name: "Refill (+1 Heart)" })).toBeEnabled();
   });
 
+  it("opens stats popovers on hover and renders the redesigned streak details", async () => {
+    vi.stubGlobal("fetch", mockApiFetch({ stats: STATS_FIXTURE }));
+    render(
+      <>
+        <StatsBar />
+        <ToastStack />
+      </>,
+    );
+
+    const streakButton = await screen.findByRole("button", { name: "Streak 1" });
+    await userEvent.hover(streakButton);
+
+    const streakDialog = screen.getByRole("dialog", { name: "Streak details" });
+    expect(streakDialog).toHaveClass("w-80", "max-w-[calc(100vw-1.5rem)]");
+    expect(screen.getByText("1 day streak")).toBeInTheDocument();
+    expect(screen.getByText("Great job extending your streak today!")).toBeInTheDocument();
+    expect(screen.getByText("Longest streak: 4")).toBeInTheDocument();
+    expect(screen.getByText("Friend Streaks")).toBeInTheDocument();
+    expect(screen.getByText("0 active Friend Streaks")).toBeInTheDocument();
+    expect(streakDialog.querySelector('img[src="/icons/friend-streak.png"]')).not.toBeNull();
+    expect(screen.getByText("Streak Society")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Reach a 7 day streak to join the Streak Society and earn exclusive rewards.",
+      ),
+    ).toBeInTheDocument();
+
+    const weekdayLabels = ["M", "T", "W", "T", "F", "S", "S"];
+    const todayIndex = new Date().getUTCDay() === 0 ? 6 : new Date().getUTCDay() - 1;
+    const todayLetter = streakDialog.querySelector('[data-today="true"]');
+    expect(todayLetter).toHaveTextContent(weekdayLabels[todayIndex]);
+    expect(streakDialog.querySelectorAll('[data-streak-day="complete"]')).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole("button", { name: "VIEW LIST" }));
+    expect(await screen.findByText("Friends & Social — Coming Soon")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "VIEW MORE" }));
+    expect(await screen.findByText("Streak Society — Coming Soon")).toBeInTheDocument();
+
+    await userEvent.hover(screen.getByRole("button", { name: "Gems 500" }));
+    expect(screen.getByRole("dialog", { name: "Gems details" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Streak details" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Course language" }));
+    expect(screen.getByRole("dialog", { name: "Course switcher" })).toBeInTheDocument();
+  });
+
+  it("asks the learner to practice when today's XP is still zero", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockApiFetch({
+        stats: { ...STATS_FIXTURE, today_xp: 0, current_streak: 1 },
+      }),
+    );
+    render(<StatsBar />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Streak 1" }));
+    expect(screen.getByText("Do a lesson today to extend your streak!")).toBeInTheDocument();
+    expect(
+      screen
+        .getByRole("dialog", { name: "Streak details" })
+        .querySelectorAll('[data-streak-day="complete"]'),
+    ).toHaveLength(1);
+  });
+
   it("restores a heart from the hearts popover practice CTA", async () => {
     vi.stubGlobal(
       "fetch",

@@ -31,6 +31,8 @@ type LearnerStats = {
   hearts: number;
   max_hearts: number;
   today_xp: number;
+  daily_xp_goal: number;
+  current_streak: number;
 };
 
 /**

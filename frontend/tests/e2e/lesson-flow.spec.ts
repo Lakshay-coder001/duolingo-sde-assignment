@@ -192,6 +192,73 @@ test("retries a dropped answer submit without losing the current step", async ({
   await expect(page.getByRole("heading", { name: "Coffee", exact: true })).toBeVisible();
 });
 
+test("opens stats popovers on hover and click and shows the redesigned streak panel", async ({
+  page,
+}) => {
+  await page.goto("/learn");
+  await expect(page.getByTestId("learning-path-ready")).toBeVisible();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+
+  const streakButton = page.getByRole("button", { name: "Streak 1" });
+  await streakButton.hover();
+  const streakDialog = page.getByRole("dialog", { name: "Streak details" });
+  await expect(streakDialog).toBeVisible();
+  await expect(streakDialog.getByText("1 day streak")).toBeVisible();
+  await expect(streakDialog.getByText(/Longest streak:/)).toBeVisible();
+  await expect(streakDialog.getByText("Friend Streaks", { exact: true })).toBeVisible();
+  await expect(streakDialog.getByText("0 active Friend Streaks")).toBeVisible();
+  await expect(streakDialog.locator('img[src="/icons/friend-streak.png"]')).toBeVisible();
+  await expect(streakDialog.getByText("Streak Society", { exact: true })).toBeVisible();
+  await expect(streakDialog.getByRole("button", { name: "VIEW LIST" })).toBeVisible();
+  await expect(streakDialog.getByRole("button", { name: "VIEW MORE" })).toBeVisible();
+
+  await streakDialog.getByRole("button", { name: "VIEW LIST" }).click();
+  await expect(
+    page.locator('[aria-live="polite"]').getByText("Friends & Social — Coming Soon"),
+  ).toBeVisible();
+  await streakDialog.getByRole("button", { name: "VIEW MORE" }).click();
+  await expect(
+    page.locator('[aria-live="polite"]').getByText("Streak Society — Coming Soon"),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Gems 500" }).hover();
+  await expect(page.getByRole("dialog", { name: "Gems details" })).toBeVisible();
+  await expect(page.getByText("Mocked gem balance")).toBeVisible();
+
+  await page.getByRole("button", { name: "Course language" }).click();
+  await expect(page.getByRole("dialog", { name: "Course switcher" })).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "Course switcher" }).getByText("More Languages — Coming Soon"),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Hearts 5 of 5" }).click();
+  await expect(page.getByRole("dialog", { name: "Hearts details" })).toBeVisible();
+  await expect(page.getByText("5/5 hearts")).toBeVisible();
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/learn");
+  await page.getByRole("button", { name: "Streak 1" }).click();
+  await expect(page.getByRole("dialog", { name: "Streak details" })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("updates the daily XP goal from settings and persists it", async ({ page, request }) => {
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "Daily goal" })).toBeVisible();
+  await page.getByRole("button", { name: "30 XP" }).click();
+  await page.getByRole("button", { name: "Save daily goal" }).click();
+  await expect(page.getByText("Daily XP goal updated")).toBeVisible();
+
+  const stats = await fetchLearnerStats(request);
+  expect(stats.daily_xp_goal).toBe(30);
+
+  await page.reload();
+  await expect(page.getByText("30 / 30 XP today")).toBeVisible();
+});
+
 test("loads profile, leaderboard, and settings from live APIs", async ({ page }) => {
   await page.goto("/profile");
   await expect(page.getByRole("heading", { name: "Demo Learner" })).toBeVisible();

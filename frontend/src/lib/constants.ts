@@ -26,6 +26,8 @@ export const DEMO_PROGRESS_RESET_TOAST = "Demo progress reset!";
 export const API_PATH_ME_RESET = "/api/v1/me/reset";
 export const MORE_LANGUAGES_COMING_SOON = "More Languages — Coming Soon";
 export const FRIENDS_COMING_SOON = "Friends & Social — Coming Soon";
+export const STREAK_SOCIETY_COMING_SOON = "Streak Society — Coming Soon";
+export const STATS_POPOVER_HOVER_CLOSE_MS = 150;
 export const PROFILE_CUSTOMIZATION_COMING_SOON = "Profile customization — Coming Soon";
 export const PROFILE_CONNECT_COPY =
   "Learning is more fun and effective when you connect with others.";
