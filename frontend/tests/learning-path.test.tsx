@@ -56,12 +56,22 @@ describe("LearningPath", () => {
       "lg:pt-4",
     );
     expect(screen.getAllByRole("button", { name: "Guidebook" })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Guidebook" }).querySelector("img")).toHaveAttribute(
+      "src",
+      "/icons/guidebook.png",
+    );
     expect(screen.getByText("Daily life")).toBeInTheDocument();
     expect(screen.getByText("Around town")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Daily life" })).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Learning mascot" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Unit 2 path character" })).toHaveClass("left-10");
-    expect(screen.getByRole("img", { name: "Unit 3 path character" })).toHaveClass("right-16");
+    const unitTwoCharacter = screen.getByRole("img", { name: "Unit 2 path character" });
+    const unitThreeCharacter = screen.getByRole("img", { name: "Unit 3 path character" });
+    expect(unitTwoCharacter).toHaveClass("left-10");
+    expect(unitTwoCharacter).toHaveAttribute("src", "/icons/hum_grayscale.png");
+    expect(unitTwoCharacter).toHaveAttribute("data-locked", "true");
+    expect(unitThreeCharacter).toHaveClass("right-16");
+    expect(unitThreeCharacter).toHaveAttribute("src", "/icons/hum2_grayscale.png");
+    expect(unitThreeCharacter).toHaveAttribute("data-locked", "true");
   });
 
   it("falls back to Unit 1 in JSDOM and updates the pinned banner after scroll", async () => {

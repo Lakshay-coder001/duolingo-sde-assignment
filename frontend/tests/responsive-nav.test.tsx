@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { DEFAULT_LEARNER_INITIAL } from "@/lib/constants";
 import { useToastStore } from "@/store/toast-store";
 import { useUiStore } from "@/store/ui-store";
 import { mockApiFetch } from "./fixtures";
@@ -39,11 +40,31 @@ describe("Responsive navigation", () => {
     expect(desktopNav).toHaveTextContent("Shop");
     expect(desktopNav).toHaveTextContent("Profile");
     expect(desktopNav).toHaveTextContent("More");
-    expect(desktopNav.querySelectorAll("svg").length).toBeGreaterThanOrEqual(7);
+    expect(desktopNav.querySelectorAll("img, svg").length).toBeGreaterThanOrEqual(7);
+    expect(desktopNav.querySelector('img[src="/icons/nav-learn-hd.png"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(desktopNav.querySelector('img[src="/icons/practice-hd.png"]')).toBeInTheDocument();
+    expect(
+      desktopNav.querySelector('img[src="/icons/nav-leaderboard-hd.png"]'),
+    ).toBeInTheDocument();
+    expect(desktopNav.querySelector('img[src="/icons/nav-quests-hd.png"]')).toBeInTheDocument();
+    expect(desktopNav.querySelector('img[src="/icons/nav-shop-hd.png"]')).toBeInTheDocument();
+    expect(desktopNav.querySelector("svg[data-initial]")).toHaveAttribute(
+      "data-initial",
+      DEFAULT_LEARNER_INITIAL,
+    );
     expect(screen.getByText("duolingo")).toBeInTheDocument();
 
     expect(mobileNav).toHaveTextContent("Learn");
-    expect(mobileNav.querySelectorAll("svg").length).toBeGreaterThanOrEqual(4);
+    expect(mobileNav.querySelectorAll("img, svg").length).toBeGreaterThanOrEqual(4);
+    expect(mobileNav.querySelector('img[src="/icons/nav-learn-hd.png"]')).toBeInTheDocument();
+    expect(mobileNav.querySelector('img[src="/icons/nav-leaderboard-hd.png"]')).toBeInTheDocument();
+    expect(mobileNav.querySelector("svg[data-initial]")).toHaveAttribute(
+      "data-initial",
+      DEFAULT_LEARNER_INITIAL,
+    );
     expect(mobileNav).toHaveTextContent("Leaderboard");
     expect(mobileNav).toHaveTextContent("Profile");
     expect(mobileNav).toHaveTextContent("Settings");
@@ -79,7 +100,16 @@ describe("Responsive navigation", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: /More/ }));
-    expect(screen.getByRole("menu", { name: "More options" })).toBeInTheDocument();
+    const moreMenu = screen.getByRole("menu", { name: "More options" });
+    expect(moreMenu).toBeInTheDocument();
+    expect(moreMenu.querySelector('img[src="/icons/duo-eng-test-hd.png"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(moreMenu.querySelector('img[src="/icons/podcast-hd.png"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
     expect(screen.getByRole("menuitem", { name: "Duolingo English Test" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Podcast" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Settings" })).toBeInTheDocument();

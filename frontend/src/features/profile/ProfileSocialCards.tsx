@@ -56,7 +56,7 @@ export function ProfileSocialCards() {
           </button>
         </div>
         <div role="tabpanel" className="px-1 pt-4 pb-2 text-center">
-          <ProfileFriendsIllustration className="mx-auto h-24 w-full max-w-[16rem]" />
+          <ProfileFriendsIllustration className="mx-auto aspect-[160/74] h-auto w-full" />
           <p className="mt-3 text-sm font-semibold text-duo-text">{PROFILE_CONNECT_COPY}</p>
         </div>
       </section>

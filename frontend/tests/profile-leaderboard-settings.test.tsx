@@ -92,8 +92,11 @@ describe("Leaderboard", () => {
       "lg:pt-4",
     );
     expect(screen.getByText("Ranked by XP • League promotion — Coming Soon")).toBeInTheDocument();
-    expect(container.querySelector('[data-league-shield="bronze"]')).not.toBeNull();
+    const bronzeShield = container.querySelector('[data-league-shield="bronze"]');
+    expect(bronzeShield).not.toBeNull();
+    expect(bronzeShield).toHaveAttribute("src", "/icons/bronze-league.png");
     expect(container.querySelectorAll('[data-league-shield="locked"]')).toHaveLength(3);
+    expect(container.querySelector('[data-league-shield="locked"]')?.tagName).toBe("svg");
     expect(screen.getByText("Sofia Ruiz")).toBeInTheDocument();
     expect(screen.getByText("Mateo Alvarez")).toBeInTheDocument();
     expect(screen.getByText("Lina Chen")).toBeInTheDocument();
@@ -210,12 +213,14 @@ describe("Settings", () => {
 });
 
 describe("Stage 7 icons", () => {
-  it("draws a faceted gem and a gold leaderboard shield without a star", () => {
+  it("draws a faceted gem and uses the leaderboard shield image", () => {
     const { container: gem } = render(<GemStatIcon />);
     const { container: shield } = render(<LeaderboardNavIcon />);
 
     expect(gem.querySelectorAll("path").length).toBeGreaterThanOrEqual(8);
-    expect(shield.querySelector("path[d*='1.2 2.4']")).toBeNull();
-    expect(shield.querySelectorAll("path").length).toBeGreaterThanOrEqual(3);
+    const image = shield.querySelector("img");
+    expect(image).toHaveAttribute("src", "/icons/nav-leaderboard-hd.png");
+    expect(image).toHaveAttribute("alt", "");
+    expect(image).toHaveAttribute("aria-hidden", "true");
   });
 });

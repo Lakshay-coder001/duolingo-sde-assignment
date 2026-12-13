@@ -245,13 +245,13 @@ export function LearningPath() {
             {unit.order_index === 2 ? (
               <UnitTwoShopper
                 locked={unit.skills.every((skill) => skill.status === "locked")}
-                className="pointer-events-none absolute bottom-16 left-10 hidden h-24 w-24 sm:block lg:left-14"
+                className="pointer-events-none absolute bottom-16 left-10 hidden h-28 w-28 sm:block sm:h-32 sm:w-32 lg:left-14"
               />
             ) : null}
             {unit.order_index === 3 ? (
               <UnitThreeTraveler
                 locked={unit.skills.every((skill) => skill.status === "locked")}
-                className="pointer-events-none absolute right-16 bottom-16 hidden h-24 w-24 sm:block lg:right-20"
+                className="pointer-events-none absolute right-16 bottom-16 hidden h-28 w-28 sm:block sm:h-32 sm:w-32 lg:right-20"
               />
             ) : null}
           </div>

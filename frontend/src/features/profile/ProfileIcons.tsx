@@ -126,33 +126,18 @@ export function AchievementLevelBadge({
 }
 
 /**
- * Original group illustration for the deferred Following / Followers card.
+ * Friends cast for the deferred Following / Followers card.
+ * The PNG keeps its own aspect ratio so the group is not cropped.
  */
-export function ProfileFriendsIllustration({ className = "h-28 w-full" }: ProfileIconProps) {
+export function ProfileFriendsIllustration({ className = "h-auto w-full" }: ProfileIconProps) {
   return (
-    <svg viewBox="0 0 280 120" className={className} role="img" aria-label="Friends illustration">
-      <ellipse cx="140" cy="108" rx="92" ry="8" fill="#ddf4ff" />
-      <circle cx="52" cy="48" r="16" fill="#ffc800" />
-      <rect x="36" y="66" width="32" height="36" rx="12" fill="#ff86d0" />
-      <circle cx="92" cy="42" r="18" fill="#1cb0f6" />
-      <rect x="72" y="62" width="40" height="40" rx="14" fill="#8549ba" />
-      <circle cx="140" cy="36" r="20" fill="#58cc02" />
-      <rect x="116" y="58" width="48" height="44" rx="16" fill="#58a700" />
-      <circle cx="188" cy="42" r="18" fill="#ff9600" />
-      <rect x="168" y="62" width="40" height="40" rx="14" fill="#c47a00" />
-      <circle cx="228" cy="48" r="16" fill="#ff4b4b" />
-      <rect x="212" y="66" width="32" height="36" rx="12" fill="#ea2b2b" />
-      <circle cx="46" cy="44" r="3" fill="#3c3c3c" />
-      <circle cx="58" cy="44" r="3" fill="#3c3c3c" />
-      <circle cx="86" cy="38" r="3.2" fill="#ffffff" />
-      <circle cx="98" cy="38" r="3.2" fill="#ffffff" />
-      <circle cx="133" cy="32" r="3.6" fill="#ffffff" />
-      <circle cx="147" cy="32" r="3.6" fill="#ffffff" />
-      <circle cx="182" cy="38" r="3.2" fill="#3c3c3c" />
-      <circle cx="194" cy="38" r="3.2" fill="#3c3c3c" />
-      <circle cx="222" cy="44" r="3" fill="#ffffff" />
-      <circle cx="234" cy="44" r="3" fill="#ffffff" />
-    </svg>
+    // Public friends artwork is a static asset; a plain image tag matches DuoMascot.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/icons/friends-hd.png"
+      alt="Friends illustration"
+      className={`${className} object-contain`}
+    />
   );
 }
 

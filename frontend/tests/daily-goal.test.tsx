@@ -156,6 +156,10 @@ describe("Daily XP Goal", () => {
     );
 
     expect(await screen.findByRole("tab", { name: "FOLLOWING" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Friends illustration" })).toHaveAttribute(
+      "src",
+      "/icons/friends-hd.png",
+    );
     expect(screen.getByRole("tab", { name: "FOLLOWERS" })).toBeInTheDocument();
     expect(
       screen.getByText("Learning is more fun and effective when you connect with others."),

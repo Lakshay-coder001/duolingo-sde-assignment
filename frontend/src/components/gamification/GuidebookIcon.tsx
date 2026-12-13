@@ -2,23 +2,16 @@ type GuidebookIconProps = {
   className?: string;
 };
 
+const GUIDEBOOK_SRC = "/icons/guidebook.png";
+
 /**
- * Original solid white guidebook mark: three left binder tabs and page lines.
+ * White guidebook PNG for the unit banner.
+ * Page lines and binder holes are transparent, so the colored banner shows through.
  */
 export function GuidebookIcon({ className = "h-4 w-4" }: GuidebookIconProps) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <rect x="6.2" y="3.2" width="14.2" height="17.6" rx="2.2" fill="#ffffff" />
-      <rect x="3.2" y="6.1" width="4.4" height="2.3" rx="1.15" fill="#ffffff" />
-      <rect x="3.2" y="10.85" width="4.4" height="2.3" rx="1.15" fill="#ffffff" />
-      <rect x="3.2" y="15.6" width="4.4" height="2.3" rx="1.15" fill="#ffffff" />
-      <path
-        d="M10.2 8.2h7.2M10.2 12h7.2M10.2 15.8h5.4"
-        fill="none"
-        stroke="#8ee000"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
+    // The guidebook mark is a public PNG; a plain image tag matches the nav icons.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={GUIDEBOOK_SRC} alt="" aria-hidden="true" className={`${className} object-contain`} />
   );
 }
